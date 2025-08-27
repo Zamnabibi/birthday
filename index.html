@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Birthday Surprise</title>
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(to right, #ffdde1, #ee9ca7);
+      overflow: hidden;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      text-align: center;
+      color: #fff;
+    }
+
+    #intro {
+      margin-top: 100px;
+    }
+
+    #surprise {
+      font-size: 36px;
+      color: #ff0066;
+      animation: fadeIn 3s ease-in-out;
+    }
+
+    #teddy {
+      margin-top: 50px;
+      width: 200px;
+      cursor: pointer;
+      animation: bounce 2s infinite;
+    }
+
+    #teddyText {
+      font-size: 24px;
+      color: #333;
+      margin-top: 10px;
+      font-weight: bold;
+      animation: blink 1.5s infinite;
+    }
+
+    /* Full screen display */
+    .fullscreen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 80px;
+      background: rgba(0,0,0,0.8);
+      z-index: 10;
+      flex-direction: column;
+    }
+
+    #quotes {
+      font-size: 32px;
+      padding: 20px;
+      text-align: center;
+      animation: fadeIn 2s ease-in-out;
+    }
+
+    /* Heart shape (bigger size now) */
+    .heart {
+      position: relative;
+      width: 200px;
+      height: 180px;
+      transform: scale(0);
+      animation: popHeart 1s forwards;
+    }
+
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 104px;
+      height: 160px;
+      border-radius: 100px 100px 0 0;
+      background: red;
+    }
+
+    .heart::before {
+      left: 100px;
+      transform: rotate(-45deg);
+      transform-origin: 0 100%;
+    }
+
+    .heart::after {
+      left: 0;
+      transform: rotate(45deg);
+      transform-origin: 100% 100%;
+    }
+
+    @keyframes popHeart {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Orbit animation */
+    #animation {
+      display: none;
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .orbit {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 120px; height: 120px;
+      margin: -60px;
+      animation: orbit 15s linear infinite;
+    }
+
+    .orbit img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+    }
+
+    @keyframes orbit {
+      from { transform: rotate(0deg) translateX(300px) rotate(0deg); }
+      to   { transform: rotate(360deg) translateX(300px) rotate(-360deg); }
+    }
+
+    /* Confetti animation */
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: red;
+      top: -10px;
+      animation: fall 4s linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    /* Happy birthday text (final) */
+    #finalText {
+      position: absolute;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 60px;
+      color: #ff0066;
+      font-weight: bold;
+      text-shadow: 2px 2px 5px #000;
+      animation: fadeIn 2s ease-in-out;
+      z-index: 20;
+      display: none;
+    }
+
+    /* Animations */
+    @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+    @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-20px);} }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+    @keyframes collapse { 0%{transform:scale(1);opacity:1;} 100%{transform:scale(0);opacity:0;} }
+  </style>
+</head>
+<body>
+
+  <!-- Surprise message -->
+  <div id="intro">
+    <div id="surprise">🎁 I have a surprise for you, my Besti! 🎁</div>
+    <img id="teddy" src="birthday.png" alt="Teddy">
+    <div id="teddyText">👉 Click on me 👈</div>
+  </div>
+
+  <!-- Fullscreen container -->
+  <div id="fullscreen" class="fullscreen" style="display:none;"></div>
+
+  <!-- Birthday animation (final stage) -->
+  <div id="animation">
+    <div id="finalText">🎉 Happy Birthday Besti 🎉</div>
+  </div>
+
+  <script>
+    const teddy = document.getElementById("teddy");
+    const intro = document.getElementById("intro");
+    const fullscreen = document.getElementById("fullscreen");
+    const animation = document.getElementById("animation");
+    const finalText = document.getElementById("finalText");
+
+    const quotes = [
+      "A best friend is like a four-leaf clover 🍀 hard to find and lucky to have.",
+      "Good friends are like stars ✨ you don’t always see them, but you know they’re always there.",
+      "A best friend is someone who makes you laugh even when you think you’ll never smile again ❤️",
+    ];
+
+    teddy.onclick = async function () {
+      intro.style.display = "none";
+      fullscreen.style.display = "flex";
+
+      // Countdown
+      for (let i = 3; i >= 1; i--) {
+        fullscreen.innerHTML = i;
+        await new Promise(r => setTimeout(r, 1000));
+      }
+
+      // Quotes
+      for (let q of quotes) {
+        fullscreen.innerHTML = `<div id="quotes">${q}</div>`;
+        await new Promise(r => setTimeout(r, 2500));
+      }
+
+      // Images + hearts
+      for (let i = 1; i <= 5; i++) {
+        fullscreen.innerHTML = `<img src="birthday.png" style="max-width:90%; max-height:90%;">`;
+        await new Promise(r => setTimeout(r, 2000));
+        fullscreen.innerHTML = `<div class="heart"></div>`;
+        await new Promise(r => setTimeout(r, 1500));
+      }
+
+      // Collapse screen
+      fullscreen.style.animation = "collapse 2s forwards";
+      await new Promise(r => setTimeout(r, 2000));
+      fullscreen.style.display = "none";
+
+      // Orbit images
+      const totalImages = 6;
+      for (let i = 0; i < totalImages; i++) {
+        let wrapper = document.createElement("div");
+        wrapper.className = "orbit";
+        wrapper.style.animationDelay = `${i * (15/totalImages)}s`;
+        let img = document.createElement("img");
+        img.src = "birthday.png";
+        wrapper.appendChild(img);
+        animation.appendChild(wrapper);
+      }
+
+      // Show orbit animation
+      animation.style.display = "block";
+
+            // Let them orbit for 15 seconds, then remove them and show final text
+      setTimeout(() => {
+        document.querySelectorAll(".orbit").forEach(o => o.remove());
+
+        finalText.style.display = "block";
+
+        // Confetti blast 🎉
+        for (let i = 0; i < 100; i++) {
+          let conf = document.createElement("div");
+          conf.className = "confetti";
+          conf.style.left = Math.random() * window.innerWidth + "px";
+          conf.style.backgroundColor = `hsl(${Math.random()*360}, 100%, 50%)`;
+          conf.style.animationDelay = (Math.random()*2)+"s";
+          animation.appendChild(conf);
+          setTimeout(()=> conf.remove(), 4000);
+        }
+      }, 15000); // 15 seconds = 15000 ms
+    };
+  </script>
+</body>
+</html>
